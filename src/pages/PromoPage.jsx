@@ -56,10 +56,11 @@ export default function PromoPage() {
         promo.completedTaskIds.length >= config.tasks.length &&
         !promo.unlockedAt
       ) {
+        const now = Date.now();
         setPromo((prev) => ({
           ...prev,
-          couponCode: prev.couponCode || generateCouponCode(config.couponPrefix),
-          unlockedAt: prev.unlockedAt || Date.now(),
+          couponCode: prev.couponCode || generateCouponCode(config.couponPrefix, { issuedAtMs: prev.unlockedAt || now }),
+          unlockedAt: prev.unlockedAt || now,
         }));
       }
       return;
@@ -83,14 +84,15 @@ export default function PromoPage() {
         ];
         const allDone = config.tasks.every((t) => mergedCompleted.includes(t.id));
 
+        const now = Date.now();
         return {
           ...prev,
           completedTaskIds: mergedCompleted,
           verifyingTasks: stillVerifying,
           couponCode: allDone
-            ? prev.couponCode || generateCouponCode(config.couponPrefix)
+            ? prev.couponCode || generateCouponCode(config.couponPrefix, { issuedAtMs: prev.unlockedAt || now })
             : prev.couponCode,
-          unlockedAt: allDone ? prev.unlockedAt || Date.now() : prev.unlockedAt,
+          unlockedAt: allDone ? prev.unlockedAt || now : prev.unlockedAt,
         };
       });
     }
@@ -263,8 +265,8 @@ export default function PromoPage() {
               />
             ))}
 
-            <div className="flex items-center justify-center gap-2 pt-2 text-center text-[11px] text-zinc-500">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
+            <div className="flex items-center justify-center gap-2 pt-2 text-center text-xs text-zinc-400">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
               <span>Progress saves automatically if you refresh.</span>
             </div>
           </section>

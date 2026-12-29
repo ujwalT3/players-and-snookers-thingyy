@@ -1,6 +1,15 @@
 import config from '../config';
+import {
+  DEFAULT_COUPON_PREFIX,
+  DEFAULT_COUPON_SECRET,
+  DEFAULT_GRACE_MINUTES,
+  generateSignedCouponCode,
+  normalizeCouponCode,
+  verifySignedCouponCode,
+} from './coupon';
 
 const STORAGE_KEY = 'gaming_cafe_promo_state_v1';
+const REDEEMED_STORAGE_KEY = 'gaming_cafe_redeemed_coupons_v1';
 
 export const DEFAULT_STATE = {
   version: 1,
@@ -11,24 +20,58 @@ export const DEFAULT_STATE = {
   redeemedAt: null,
 };
 
-export function generateCouponCode(prefix = config.couponPrefix) {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let suffix = '';
+export function generateCouponCode(
+  prefix = config.couponPrefix || DEFAULT_COUPON_PREFIX,
+  options = {}
+) {
+  return generateSignedCouponCode({
+    prefix,
+    secret: options.secret || config.couponSecret || DEFAULT_COUPON_SECRET,
+    ttlTier: options.ttlTier ?? 0, // 0 = 15-minute live pass
+    issuedAtMs: options.issuedAtMs ?? Date.now(),
+    nonce: options.nonce,
+  });
+}
 
-  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
-    const bytes = new Uint8Array(4);
-    window.crypto.getRandomValues(bytes);
-    for (let i = 0; i < 4; i += 1) {
-      suffix += alphabet[bytes[i] % alphabet.length];
-    }
-  } else {
-    for (let i = 0; i < 4; i += 1) {
-      suffix += alphabet[Math.floor(Math.random() * alphabet.length)];
-    }
+export function verifyCouponCode(rawCode, options = {}) {
+  return verifySignedCouponCode(rawCode, {
+    prefix: options.prefix || config.couponPrefix || DEFAULT_COUPON_PREFIX,
+    secret: options.secret || config.couponSecret || DEFAULT_COUPON_SECRET,
+    graceMinutes: options.graceMinutes ?? config.couponGraceMinutes ?? DEFAULT_GRACE_MINUTES,
+    nowMs: options.nowMs ?? Date.now(),
+    allowExpired: options.allowExpired ?? false,
+  });
+}
+
+export function loadRedeemedCoupons() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(REDEEMED_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
   }
+}
 
-  const cleanPrefix = (prefix || 'GG10').trim().toUpperCase();
-  return `${cleanPrefix}-${suffix}`;
+export function recordRedeemedCoupon(code) {
+  if (typeof window === 'undefined' || !code) return;
+  try {
+    const compact = normalizeCouponCode(code);
+    const list = loadRedeemedCoupons();
+    if (!list.some((item) => normalizeCouponCode(item.code) === compact)) {
+      list.unshift({ code, redeemedAt: Date.now() });
+      window.localStorage.setItem(REDEEMED_STORAGE_KEY, JSON.stringify(list.slice(0, 200)));
+    }
+  } catch {
+    // Ignore storage quota failures
+  }
+}
+
+export function isCouponLocallyRedeemed(rawCode) {
+  const compact = normalizeCouponCode(rawCode);
+  return loadRedeemedCoupons().find((item) => normalizeCouponCode(item.code) === compact) || null;
 }
 
 export function getCooldownMs() {
@@ -76,13 +119,25 @@ export function loadPromoState() {
       }
     }
 
+    const unlockedAt = typeof parsed.unlockedAt === 'number' ? parsed.unlockedAt : null;
+    const redeemedAt = typeof parsed.redeemedAt === 'number' ? parsed.redeemedAt : null;
+    let couponCode = typeof parsed.couponCode === 'string' ? parsed.couponCode : null;
+
+    // Upgrade any legacy unsigned coupon that is still active & unredeemed
+    if (couponCode && unlockedAt && !redeemedAt) {
+      const check = verifyCouponCode(couponCode, { allowExpired: true });
+      if (!check.valid) {
+        couponCode = generateCouponCode(config.couponPrefix, { issuedAtMs: unlockedAt });
+      }
+    }
+
     return {
       version: 1,
       completedTaskIds,
       verifyingTasks,
-      couponCode: typeof parsed.couponCode === 'string' ? parsed.couponCode : null,
-      unlockedAt: typeof parsed.unlockedAt === 'number' ? parsed.unlockedAt : null,
-      redeemedAt: typeof parsed.redeemedAt === 'number' ? parsed.redeemedAt : null,
+      couponCode,
+      unlockedAt,
+      redeemedAt,
     };
   } catch {
     return { ...DEFAULT_STATE };

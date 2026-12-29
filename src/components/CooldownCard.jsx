@@ -37,7 +37,7 @@ export default function CooldownCard({
           )}
         </div>
 
-        <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-300">
+        <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-zinc-300">
           <Gamepad2 className="h-3.5 w-3.5 text-cyan-300" />
           {isRedeemed ? 'Reward Redeemed' : 'Window Expired'}
         </span>
@@ -55,7 +55,7 @@ export default function CooldownCard({
 
         {/* Next claim countdown */}
         <div className="mt-6 rounded-2xl border border-white/10 bg-zinc-950/80 p-4">
-          <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+          <div className="flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">
             <TimerReset className="h-3.5 w-3.5 text-purple-300" />
             <span>Next Reward Unlocks In</span>
           </div>

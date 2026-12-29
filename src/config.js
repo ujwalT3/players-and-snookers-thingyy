@@ -9,7 +9,11 @@ export const config = {
   tagline: 'EXPLORE THE GAMER IN U',
   discountText: '10% OFF YOUR SESSION',
   shortDiscount: '10% OFF',
+  discountPercent: 10,
   couponPrefix: 'GG10',
+  // Must match "Coupon Secret" in the Players & Snookers Desktop App Settings
+  couponSecret: 'PS-PLAYERS-SNOOKERS-10OFF-2026-V1',
+  couponGraceMinutes: 5,
 
   // Anti-screenshot redemption window & repeat-claim cooldown
   redemptionMinutes: 15,

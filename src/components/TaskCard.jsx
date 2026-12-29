@@ -88,7 +88,7 @@ export default function TaskCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">
               Quest 0{index + 1}
             </span>
 
@@ -143,7 +143,7 @@ export default function TaskCard({
               </span>
             </div>
 
-            <div className="flex items-center justify-between px-1 text-[11px] text-zinc-400">
+            <div className="flex items-center justify-between px-1 text-xs text-zinc-400">
               <span>Finish the step &amp; return here</span>
               <a
                 href={task.url}
