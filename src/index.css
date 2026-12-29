@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@property --border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #09090b;
+    color: #f4f4f5;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #root {
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: linear-gradient(
+      145deg,
+      rgba(24, 24, 27, 0.78) 0%,
+      rgba(15, 15, 20, 0.72) 100%
+    );
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 12px 40px -16px rgba(0, 0, 0, 0.8),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+
+  /* Animated rotating neon border for the unlocked anti-screenshot coupon */
+  .coupon-neon-frame {
+    position: relative;
+    border-radius: 1.5rem;
+    padding: 2px;
+    background: conic-gradient(
+      from var(--border-angle),
+      #22d3ee 0%,
+      #3b82f6 20%,
+      #a855f7 45%,
+      #ec4899 65%,
+      #10b981 82%,
+      #22d3ee 100%
+    );
+    animation: borderSpin 4s linear infinite;
+    box-shadow:
+      0 0 28px -6px rgba(34, 211, 238, 0.4),
+      0 0 42px -10px rgba(168, 85, 247, 0.35);
+  }
+
+  .neon-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 35%, transparent 100%);
+  }
+
+  /* Subtle anti-screenshot animated security scanline */
+  .holo-stripe {
+    background: linear-gradient(
+      105deg,
+      transparent 20%,
+      rgba(34, 211, 238, 0.07) 40%,
+      rgba(168, 85, 247, 0.11) 50%,
+      rgba(34, 211, 238, 0.07) 60%,
+      transparent 80%
+    );
+  }
+}
+
+@keyframes borderSpin {
+  0% {
+    --border-angle: 0deg;
+  }
+  100% {
+    --border-angle: 360deg;
+  }
+}
+
+/* Fallback subtle border glow for older browsers without @property */
+@supports not (background: conic-gradient(from var(--border-angle), red, blue)) {
+  .coupon-neon-frame {
+    background: linear-gradient(135deg, #22d3ee, #a855f7, #10b981, #22d3ee);
+    background-size: 250% 250%;
+    animation: gradientFallback 5s ease infinite;
+  }
+
+  @keyframes gradientFallback {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+}
+
+/* Clean printing for the /qr poster route */
+@media print {
+  @page {
+    margin: 0.4in;
+  }
+
+  body {
+    background: #09090b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-poster {
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    max-width: 100% !important;
+  }
+}
